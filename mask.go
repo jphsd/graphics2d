@@ -17,6 +17,8 @@ func DrawMask(dst Image, rect image.Rectangle, src image.Image, sp image.Point, 
 	draw.DrawMask(dst, rect, src, sp, mask, mp, draw.Op(op))
 }
 
+// Colored versions of the above.
+
 // DrawColored is a wrapper around Draw that uses a Uniform color as the src.
 func DrawColored(dst Image, rect image.Rectangle, col color.Color, op Op) {
 	Draw(dst, rect, &image.Uniform{col}, image.Point{}, op)
@@ -27,17 +29,18 @@ func DrawColoredMask(dst Image, rect image.Rectangle, col color.Color, mask imag
 	DrawMask(dst, rect, &image.Uniform{col}, image.Point{}, mask, mp, op)
 }
 
-// NewRGBAFromColoredMask returns a new RGBA image with the same bounds as the mask,
+// Create new RGBA images as opposed to writing into existing ones.
+
+// NewRGBAFromColoredMask returns a new RGBA image with rect bounds,
 // filled by drawing the color through the mask.
-func NewRGBAFromColoredMask(col color.Color, mask image.Image) *image.RGBA {
-	return NewRGBAFromMask(&image.Uniform{col}, image.Point{}, mask)
+func NewRGBAFromColoredMask(rect image.Rectangle, col color.Color, mask image.Image, mp image.Point) *image.RGBA {
+	return NewRGBAFromMask(rect, &image.Uniform{col}, image.Point{}, mask, mp)
 }
 
-// NewRGBAFromMask returns a new RGBA image with the same bounds as the mask,
+// NewRGBAFromMask returns a new RGBA image with rect bounds,
 // filled by drawing the source through the mask.
-func NewRGBAFromMask(src image.Image, sp image.Point, mask image.Image) *image.RGBA {
-	rect := mask.Bounds()
+func NewRGBAFromMask(rect image.Rectangle, src image.Image, sp image.Point, mask image.Image, mp image.Point) *image.RGBA {
 	dst := image.NewRGBA(rect)
-	DrawMask(dst, rect, src, sp, mask, rect.Min, Over)
+	DrawMask(dst, rect, src, sp, mask, mp, Over)
 	return dst
 }

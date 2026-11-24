@@ -24,10 +24,11 @@ func CopyRGBA(in *RGBA) *RGBA {
 }
 
 // SetAlpha sets the alpha channel of an RGBA image to the supplied alpha value.
-func SetAlpha(in *RGBA, c color.Color) *RGBA {
+func SetAlpha(in *RGBA, rect Rectangle, c color.Color) *RGBA {
 	_, _, _, a := c.RGBA()
 	a >>= 8
-	rect := in.Bounds()
+	irect := in.Bounds()
+	rect = irect.Intersect(rect)
 	dx, dy := rect.Dx(), rect.Dy()
 	x, y := rect.Min.X, rect.Min.Y
 	offs := in.PixOffset(x, y)
@@ -61,10 +62,11 @@ func CopyRGBA64(in *RGBA64) *RGBA64 {
 }
 
 // SetAlpha16 sets the alpha channel of an RGBA64 image to the supplied alpha value.
-func SetAlpha16(in *RGBA64, c color.Color) *RGBA64 {
+func SetAlpha16(in *RGBA64, rect image.Rectangle, c color.Color) *RGBA64 {
 	_, _, _, a := c.RGBA()
 	ah, al := a>>8, a&0xff
-	rect := in.Bounds()
+	irect := in.Bounds()
+	rect = irect.Intersect(rect)
 	dx, dy := rect.Dx(), rect.Dy()
 	x, y := rect.Min.X, rect.Min.Y
 	offs := in.PixOffset(x, y)
