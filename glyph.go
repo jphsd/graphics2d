@@ -5,26 +5,8 @@ import (
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/sfnt"
 	"golang.org/x/image/math/fixed"
+	"os"
 )
-
-/* Boilerplate to read a font collection in:
-//Read the data
-fontData, err := ioutil.ReadFile(fontPath)
-if err != nil {
-	log.Fatalf("Error reading font\n")
-}
-
-// Load with sfnt package
-fonts, err := sfnt.ParseCollection(fontData)
-fmt.Printf("Found %d fonts\n", fonts.NumFonts())
-var b sfnt.Buffer
-for i:=0; i<fonts.NumFonts(); i++ {
-	f, _ := fonts.Font(i)
-	name, _ := f.Name(&b, sfnt.NameIDFull)
-	fmt.Printf("Font %d: %s\n", i, name)
-}
-f := fonts.Font(0)
-*/
 
 var (
 	fontCache = make(map[*sfnt.Font]map[rune]*Shape)
@@ -173,4 +155,39 @@ func StringToShape(tfont *sfnt.Font, str string) (*Shape, []*Shape, error) {
 // I266ToF64 converts a fixed.Int26_6 to float64
 func I266ToF64(fi fixed.Int26_6) float64 {
 	return float64(fi>>6) + 0.015625*float64(fi&0x3f)
+}
+
+// ReadFont returns the font found at fontPath.
+func ReadFont(fontPath string) (*sfnt.Font, error) {
+	data, err := os.ReadFile(fontPath)
+	if err != nil {
+		return nil, err
+	}
+	font, err := sfnt.Parse(data)
+	if err != nil {
+		return nil, err
+	}
+	return font, nil
+}
+
+// ReadFonts returns the font collection found at fontPath.
+func ReadFonts(fontPath string) ([]*sfnt.Font, error) {
+	data, err := os.ReadFile(fontPath)
+	if err != nil {
+		return nil, err
+	}
+	fonts, err := sfnt.ParseCollection(data)
+	if err != nil {
+		return nil, err
+	}
+
+	res := make([]*sfnt.Font, fonts.NumFonts())
+	for i, _ := range res {
+		res[i], err = fonts.Font(i)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	return res, nil
 }
